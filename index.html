@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>World Explorer - Geography Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 900px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 10px;
+            color: white;
+        }
+
+        .score-item {
+            text-align: center;
+        }
+
+        .score-item .label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .score-item .value {
+            font-size: 1.8em;
+            font-weight: bold;
+        }
+
+        .menu {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .menu-btn {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            border: none;
+            padding: 20px;
+            border-radius: 15px;
+            color: white;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .menu-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .menu-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .menu-btn.flags {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+
+        .menu-btn.quiz {
+            background: linear-gradient(135deg, #30cfd0 0%, #330867 100%);
+        }
+
+        .menu-btn.facts {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            color: #333;
+        }
+
+        .game-area {
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+
+        .game-area.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .question {
+            font-size: 1.5em;
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+            padding: 20px;
+            background: #f0f4ff;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .option-btn {
+            padding: 15px;
+            border: 3px solid #667eea;
+            background: white;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .option-btn:hover {
+            background: #667eea;
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .option-btn.correct {
+            background: #4caf50;
+            color: white;
+            border-color: #4caf50;
+            animation: pulse 0.5s;
+        }
+
+        .option-btn.wrong {
+            background: #f44336;
+            color: white;
+            border-color: #f44336;
+            animation: shake 0.5s;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .flag-option {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 15px;
+            border: 3px solid #667eea;
+            background: white;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .flag-option:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .flag-emoji {
+            font-size: 4em;
+            margin-bottom: 10px;
+        }
+
+        .back-btn {
+            background: #999;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background 0.2s;
+        }
+
+        .back-btn:hover {
+            background: #777;
+        }
+
+        .feedback {
+            text-align: center;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            font-size: 1.2em;
+            font-weight: bold;
+            display: none;
+        }
+
+        .feedback.show {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        .feedback.correct {
+            background: #c8e6c9;
+            color: #2e7d32;
+        }
+
+        .feedback.wrong {
+            background: #ffcdd2;
+            color: #c62828;
+        }
+
+        .next-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            display: block;
+            margin: 20px auto;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+
+        .next-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .fact-card {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            padding: 25px;
+            border-radius: 15px;
+            margin: 20px 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .fact-title {
+            font-size: 1.5em;
+            color: #d84315;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .fact-content {
+            font-size: 1.1em;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .continent-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            background: #667eea;
+            color: white;
+            border-radius: 20px;
+            font-size: 0.9em;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌍 World Explorer 🌎</h1>
+        <p class="subtitle">Learn about countries, flags, and geography!</p>
+
+        <div class="score-board">
+            <div class="score-item">
+                <div class="label">Score</div>
+                <div class="value" id="score">0</div>
+            </div>
+            <div class="score-item">
+                <div class="label">Streak</div>
+                <div class="value" id="streak">0</div>
+            </div>
+            <div class="score-item">
+                <div class="label">Best</div>
+                <div class="value" id="best">0</div>
+            </div>
+        </div>
+
+        <div id="main-menu" class="menu">
+            <button class="menu-btn" onclick="startGame('capitals')">
+                🏛️ Capital Cities
+            </button>
+            <button class="menu-btn flags" onclick="startGame('flags')">
+                🚩 Flag Match
+            </button>
+            <button class="menu-btn quiz" onclick="startGame('geography')">
+                🗺️ Geography Quiz
+            </button>
+            <button class="menu-btn facts" onclick="startGame('facts')">
+                📚 Fun Facts
+            </button>
+        </div>
+
+        <div id="game-area" class="game-area">
+            <div class="question" id="question"></div>
+            <div class="options" id="options"></div>
+            <div class="feedback" id="feedback"></div>
+            <button class="next-btn" id="next-btn" onclick="nextQuestion()" style="display: none;">
+                Next Question →
+            </button>
+            <button class="back-btn" onclick="backToMenu()">← Back to Menu</button>
+        </div>
+    </div>
+
+    <script>
+        // Game data
+        const countries = [
+            { name: 'France', capital: 'Paris', flag: '🇫🇷', continent: 'Europe', fact: 'France is the most visited country in the world with over 89 million tourists per year!' },
+            { name: 'Japan', capital: 'Tokyo', flag: '🇯🇵', continent: 'Asia', fact: 'Japan has more than 6,800 islands! The four largest are Honshu, Hokkaido, Kyushu, and Shikoku.' },
+            { name: 'Brazil', capital: 'Brasília', flag: '🇧🇷', continent: 'South America', fact: 'The Amazon Rainforest in Brazil produces 20% of the world\'s oxygen!' },
+            { name: 'Egypt', capital: 'Cairo', flag: '🇪🇬', continent: 'Africa', fact: 'The Great Pyramid of Giza was the tallest man-made structure for over 3,800 years!' },
+            { name: 'Australia', capital: 'Canberra', flag: '🇦🇺', continent: 'Oceania', fact: 'Australia is home to 21 of the world\'s 25 most venomous snakes!' },
+            { name: 'Canada', capital: 'Ottawa', flag: '🇨🇦', continent: 'North America', fact: 'Canada has the longest coastline of any country in the world - over 202,080 km!' },
+            { name: 'India', capital: 'New Delhi', flag: '🇮🇳', continent: 'Asia', fact: 'India has 22 official languages and over 1,600 spoken languages!' },
+            { name: 'Italy', capital: 'Rome', flag: '🇮🇹', continent: 'Europe', fact: 'Italy has more UNESCO World Heritage Sites than any other country - over 50!' },
+            { name: 'Mexico', capital: 'Mexico City', flag: '🇲🇽', continent: 'North America', fact: 'Mexico City is built on a lake! The Aztecs built it on Lake Texcoco.' },
+            { name: 'Kenya', capital: 'Nairobi', flag: '🇰🇪', continent: 'Africa', fact: 'Kenya is home to the Great Migration, where over 1.5 million wildebeest travel each year!' },
+            { name: 'Spain', capital: 'Madrid', flag: '🇪🇸', continent: 'Europe', fact: 'Spanish is the second most spoken language in the world by native speakers!' },
+            { name: 'China', capital: 'Beijing', flag: '🇨🇳', continent: 'Asia', fact: 'The Great Wall of China is over 13,000 miles long and took over 2,000 years to build!' },
+            { name: 'Argentina', capital: 'Buenos Aires', flag: '🇦🇷', continent: 'South America', fact: 'Argentina is home to the world\'s widest avenue - Avenida 9 de Julio has 12 lanes!' },
+            { name: 'Norway', capital: 'Oslo', flag: '🇳🇴', continent: 'Europe', fact: 'Norway has the longest road tunnel in the world - the Lærdal Tunnel is 24.5 km long!' },
+            { name: 'New Zealand', capital: 'Wellington', flag: '🇳🇿', continent: 'Oceania', fact: 'New Zealand was the last major landmass to be settled by humans, around 700 years ago!' },
+            { name: 'South Africa', capital: 'Pretoria', flag: '🇿🇦', continent: 'Africa', fact: 'South Africa has 11 official languages, the most of any country!' },
+            { name: 'Greece', capital: 'Athens', flag: '🇬🇷', continent: 'Europe', fact: 'Greece has over 2,000 islands, but only about 170 are inhabited!' },
+            { name: 'Thailand', capital: 'Bangkok', flag: '🇹🇭', continent: 'Asia', fact: 'Thailand is the only Southeast Asian country that was never colonized by Europeans!' },
+            { name: 'Peru', capital: 'Lima', flag: '🇵🇪', continent: 'South America', fact: 'Machu Picchu in Peru was built around 1450 and is one of the New Seven Wonders of the World!' },
+            { name: 'Turkey', capital: 'Ankara', flag: '🇹🇷', continent: 'Europe/Asia', fact: 'Turkey is on two continents - Europe and Asia - separated by the Bosphorus Strait!' }
+        ];
+
+        const geographyQuestions = [
+            { question: 'Which is the largest ocean in the world?', options: ['Pacific Ocean', 'Atlantic Ocean', 'Indian Ocean', 'Arctic Ocean'], answer: 'Pacific Ocean' },
+            { question: 'What is the longest river in the world?', options: ['Nile River', 'Amazon River', 'Yangtze River', 'Mississippi River'], answer: 'Nile River' },
+            { question: 'Which is the largest desert in the world?', options: ['Antarctic Desert', 'Sahara Desert', 'Arabian Desert', 'Gobi Desert'], answer: 'Antarctic Desert' },
+            { question: 'What is the tallest mountain in the world?', options: ['Mount Everest', 'K2', 'Kangchenjunga', 'Lhotse'], answer: 'Mount Everest' },
+            { question: 'Which continent has the most countries?', options: ['Africa', 'Asia', 'Europe', 'South America'], answer: 'Africa' },
+            { question: 'What is the smallest country in the world?', options: ['Vatican City', 'Monaco', 'San Marino', 'Liechtenstein'], answer: 'Vatican City' },
+            { question: 'Which ocean is the deepest?', options: ['Pacific Ocean', 'Atlantic Ocean', 'Indian Ocean', 'Arctic Ocean'], answer: 'Pacific Ocean' },
+            { question: 'How many continents are there?', options: ['7', '5', '6', '8'], answer: '7' },
+            { question: 'Which is the largest country by area?', options: ['Russia', 'Canada', 'China', 'United States'], answer: 'Russia' },
+            { question: 'What is the driest place on Earth?', options: ['Atacama Desert', 'Sahara Desert', 'Death Valley', 'Antarctica'], answer: 'Atacama Desert' }
+        ];
+
+        // Game state
+        let currentMode = '';
+        let currentQuestion = 0;
+        let score = 0;
+        let streak = 0;
+        let bestScore = parseInt(localStorage.getItem('bestScore')) || 0;
+        let askedQuestions = [];
+
+        // Update score display
+        function updateScore() {
+            document.getElementById('score').textContent = score;
+            document.getElementById('streak').textContent = streak;
+            document.getElementById('best').textContent = bestScore;
+        }
+
+        // Start game
+        function startGame(mode) {
+            currentMode = mode;
+            currentQuestion = 0;
+            askedQuestions = [];
+            document.getElementById('main-menu').style.display = 'none';
+            document.getElementById('game-area').classList.add('active');
+            nextQuestion();
+        }
+
+        // Back to menu
+        function backToMenu() {
+            document.getElementById('main-menu').style.display = 'grid';
+            document.getElementById('game-area').classList.remove('active');
+            document.getElementById('feedback').classList.remove('show');
+            document.getElementById('next-btn').style.display = 'none';
+        }
+
+        // Get random countries
+        function getRandomCountries(count, exclude = null) {
+            const available = countries.filter(c => c !== exclude);
+            const shuffled = available.sort(() => Math.random() - 0.5);
+            return shuffled.slice(0, count);
+        }
+
+        // Next question
+        function nextQuestion() {
+            document.getElementById('feedback').classList.remove('show');
+            document.getElementById('next-btn').style.display = 'none';
+
+            const questionEl = document.getElementById('question');
+            const optionsEl = document.getElementById('options');
+            optionsEl.innerHTML = '';
+
+            if (currentMode === 'capitals') {
+                showCapitalsQuestion();
+            } else if (currentMode === 'flags') {
+                showFlagsQuestion();
+            } else if (currentMode === 'geography') {
+                showGeographyQuestion();
+            } else if (currentMode === 'facts') {
+                showFactsQuestion();
+            }
+        }
+
+        // Show capitals question
+        function showCapitalsQuestion() {
+            const correct = countries[Math.floor(Math.random() * countries.length)];
+            const options = [correct, ...getRandomCountries(3, correct)].sort(() => Math.random() - 0.5);
+
+            document.getElementById('question').textContent = `What is the capital of ${correct.name}?`;
+
+            options.forEach(country => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = country.capital;
+                btn.onclick = () => checkAnswer(country.capital === correct.capital, btn);
+                document.getElementById('options').appendChild(btn);
+            });
+        }
+
+        // Show flags question
+        function showFlagsQuestion() {
+            const correct = countries[Math.floor(Math.random() * countries.length)];
+            const options = [correct, ...getRandomCountries(3, correct)].sort(() => Math.random() - 0.5);
+
+            document.getElementById('question').textContent = `Which flag belongs to ${correct.name}?`;
+
+            options.forEach(country => {
+                const btn = document.createElement('div');
+                btn.className = 'flag-option';
+                btn.innerHTML = `
+                    <div class="flag-emoji">${country.flag}</div>
+                    <div>${country.name}</div>
+                `;
+                btn.onclick = () => checkAnswer(country.name === correct.name, btn);
+                document.getElementById('options').appendChild(btn);
+            });
+        }
+
+        // Show geography question
+        function showGeographyQuestion() {
+            const q = geographyQuestions[Math.floor(Math.random() * geographyQuestions.length)];
+
+            document.getElementById('question').textContent = q.question;
+
+            q.options.forEach(option => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = option;
+                btn.onclick = () => checkAnswer(option === q.answer, btn);
+                document.getElementById('options').appendChild(btn);
+            });
+        }
+
+        // Show facts question
+        function showFactsQuestion() {
+            const country = countries[Math.floor(Math.random() * countries.length)];
+
+            document.getElementById('question').textContent = `Learn about ${country.name} ${country.flag}`;
+
+            const factCard = document.createElement('div');
+            factCard.className = 'fact-card';
+            factCard.innerHTML = `
+                <div class="fact-title">Did you know?</div>
+                <div class="fact-content">${country.fact}</div>
+                <div class="continent-badge">${country.continent}</div>
+            `;
+
+            document.getElementById('options').appendChild(factCard);
+            document.getElementById('next-btn').style.display = 'block';
+        }
+
+        // Check answer
+        function checkAnswer(isCorrect, element) {
+            const feedback = document.getElementById('feedback');
+            const allButtons = document.querySelectorAll('.option-btn, .flag-option');
+
+            // Disable all buttons
+            allButtons.forEach(btn => {
+                btn.style.pointerEvents = 'none';
+                if (isCorrect && btn === element) {
+                    btn.classList.add('correct');
+                } else if (!isCorrect && btn === element) {
+                    btn.classList.add('wrong');
+                }
+            });
+
+            if (isCorrect) {
+                score += 10;
+                streak++;
+                feedback.className = 'feedback correct show';
+                feedback.textContent = `🎉 Correct! +10 points! Streak: ${streak}`;
+
+                if (score > bestScore) {
+                    bestScore = score;
+                    localStorage.setItem('bestScore', bestScore);
+                }
+            } else {
+                streak = 0;
+                feedback.className = 'feedback wrong show';
+                feedback.textContent = `❌ Oops! Try the next one!`;
+            }
+
+            updateScore();
+            document.getElementById('next-btn').style.display = 'block';
+        }
+
+        // Initialize
+        updateScore();
+    </script>
+</body>
+</html>
