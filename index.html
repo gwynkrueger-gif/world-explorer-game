@@ -28,6 +28,7 @@
             max-width: 900px;
             width: 100%;
             box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            position: relative;
         }
 
         h1 {
@@ -108,6 +109,11 @@
         .menu-btn.facts {
             background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
             color: #333;
+        }
+
+        .menu-btn.multiplayer {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            grid-column: span 2;
         }
 
         .game-area {
@@ -198,6 +204,20 @@
         .flag-option:hover {
             transform: scale(1.05);
             box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .flag-option.correct {
+            background: #4caf50;
+            color: white;
+            border-color: #4caf50;
+            animation: pulse 0.5s;
+        }
+
+        .flag-option.wrong {
+            background: #f44336;
+            color: white;
+            border-color: #f44336;
+            animation: shake 0.5s;
         }
 
         .flag-emoji {
@@ -294,14 +314,116 @@
             font-size: 0.9em;
             margin-top: 10px;
         }
+
+        .multiplayer-setup {
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+
+        .multiplayer-setup.active {
+            display: block;
+        }
+
+        .player-input {
+            margin: 15px 0;
+        }
+
+        .player-input label {
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .player-input input {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.1em;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            margin-top: 5px;
+        }
+
+        .current-player {
+            font-size: 1.3em;
+            color: #667eea;
+            text-align: center;
+            margin: 15px 0;
+            font-weight: bold;
+            padding: 10px;
+            background: #f0f4ff;
+            border-radius: 10px;
+        }
+
+        .player-scores {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .player-score-card {
+            padding: 15px;
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            border-radius: 10px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .player-score-card.active {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .player-score-card .name {
+            font-size: 1.1em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .player-score-card .score {
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        .winner-announcement {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            margin: 20px 0;
+            font-size: 1.5em;
+            animation: pulse 1s infinite;
+        }
+
+        .sound-toggle {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: white;
+            border: 2px solid #667eea;
+            padding: 10px 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.2em;
+            transition: all 0.2s;
+            z-index: 10;
+        }
+
+        .sound-toggle:hover {
+            transform: scale(1.1);
+        }
     </style>
 </head>
 <body>
     <div class="container">
+        <button class="sound-toggle" onclick="toggleSound()" id="sound-toggle">🔊</button>
+
         <h1>🌍 World Explorer 🌎</h1>
         <p class="subtitle">Learn about countries, flags, and geography!</p>
 
-        <div class="score-board">
+        <div class="score-board" id="score-board">
             <div class="score-item">
                 <div class="label">Score</div>
                 <div class="value" id="score">0</div>
@@ -329,9 +451,36 @@
             <button class="menu-btn facts" onclick="startGame('facts')">
                 📚 Fun Facts
             </button>
+            <button class="menu-btn multiplayer" onclick="showMultiplayerSetup()">
+                👥 Multiplayer Mode
+            </button>
+        </div>
+
+        <div id="multiplayer-setup" class="multiplayer-setup">
+            <div class="question">Set Up Multiplayer Game</div>
+            <div class="player-input">
+                <label>Player 1 Name:</label>
+                <input type="text" id="player1" placeholder="Enter player 1 name" value="Player 1">
+            </div>
+            <div class="player-input">
+                <label>Player 2 Name:</label>
+                <input type="text" id="player2" placeholder="Enter player 2 name" value="Player 2">
+            </div>
+            <div class="player-input">
+                <label>Player 3 Name (optional):</label>
+                <input type="text" id="player3" placeholder="Leave empty to skip">
+            </div>
+            <div class="player-input">
+                <label>Player 4 Name (optional):</label>
+                <input type="text" id="player4" placeholder="Leave empty to skip">
+            </div>
+            <button class="next-btn" onclick="startMultiplayerGame()">Start Multiplayer Game!</button>
+            <button class="back-btn" onclick="backToMenu()">← Back to Menu</button>
         </div>
 
         <div id="game-area" class="game-area">
+            <div id="player-scores" class="player-scores" style="display: none;"></div>
+            <div id="current-player" class="current-player" style="display: none;"></div>
             <div class="question" id="question"></div>
             <div class="options" id="options"></div>
             <div class="feedback" id="feedback"></div>
@@ -343,6 +492,67 @@
     </div>
 
     <script>
+        // Sound Effects using Web Audio API
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        let soundEnabled = true;
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+
+            if (type === 'correct') {
+                // Happy ascending notes
+                oscillator.frequency.setValueAtTime(523.25, audioContext.currentTime);
+                oscillator.frequency.setValueAtTime(659.25, audioContext.currentTime + 0.1);
+                oscillator.frequency.setValueAtTime(783.99, audioContext.currentTime + 0.2);
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.4);
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.4);
+            } else if (type === 'wrong') {
+                // Descending buzz
+                oscillator.frequency.setValueAtTime(200, audioContext.currentTime);
+                oscillator.frequency.exponentialRampToValueAtTime(100, audioContext.currentTime + 0.3);
+                oscillator.type = 'sawtooth';
+                gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.3);
+            } else if (type === 'click') {
+                // Short blip
+                oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+                gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.05);
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.05);
+            } else if (type === 'winner') {
+                // Victory fanfare
+                const notes = [523.25, 659.25, 783.99, 1046.50];
+                notes.forEach((freq, i) => {
+                    const osc = audioContext.createOscillator();
+                    const gain = audioContext.createGain();
+                    osc.connect(gain);
+                    gain.connect(audioContext.destination);
+                    osc.frequency.setValueAtTime(freq, audioContext.currentTime);
+                    gain.gain.setValueAtTime(0.2, audioContext.currentTime + i * 0.15);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + i * 0.15 + 0.3);
+                    osc.start(audioContext.currentTime + i * 0.15);
+                    osc.stop(audioContext.currentTime + i * 0.15 + 0.3);
+                });
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-toggle').textContent = soundEnabled ? '🔊' : '🔇';
+            playSound('click');
+        }
+
         // Game data
         const countries = [
             { name: 'France', capital: 'Paris', flag: '🇫🇷', continent: 'Europe', fact: 'France is the most visited country in the world with over 89 million tourists per year!' },
@@ -388,29 +598,139 @@
         let bestScore = parseInt(localStorage.getItem('bestScore')) || 0;
         let askedQuestions = [];
 
+        // Multiplayer state
+        let isMultiplayer = false;
+        let players = [];
+        let currentPlayerIndex = 0;
+        let questionsPerPlayer = 5;
+
         // Update score display
         function updateScore() {
-            document.getElementById('score').textContent = score;
-            document.getElementById('streak').textContent = streak;
-            document.getElementById('best').textContent = bestScore;
+            if (isMultiplayer) {
+                updatePlayerScores();
+            } else {
+                document.getElementById('score').textContent = score;
+                document.getElementById('streak').textContent = streak;
+                document.getElementById('best').textContent = bestScore;
+            }
+        }
+
+        // Multiplayer functions
+        function showMultiplayerSetup() {
+            playSound('click');
+            document.getElementById('main-menu').style.display = 'none';
+            document.getElementById('multiplayer-setup').classList.add('active');
+        }
+
+        function startMultiplayerGame() {
+            playSound('click');
+            players = [];
+
+            // Collect player names
+            for (let i = 1; i <= 4; i++) {
+                const playerName = document.getElementById(`player${i}`).value.trim();
+                if (playerName) {
+                    players.push({ name: playerName, score: 0, questionsAnswered: 0 });
+                }
+            }
+
+            if (players.length < 2) {
+                alert('You need at least 2 players for multiplayer mode!');
+                return;
+            }
+
+            isMultiplayer = true;
+            currentPlayerIndex = 0;
+
+            // Hide score board and show player scores
+            document.getElementById('score-board').style.display = 'none';
+
+            // Start with random mode
+            const modes = ['capitals', 'flags', 'geography'];
+            currentMode = modes[Math.floor(Math.random() * modes.length)];
+
+            document.getElementById('multiplayer-setup').classList.remove('active');
+            document.getElementById('game-area').classList.add('active');
+            document.getElementById('player-scores').style.display = 'grid';
+            document.getElementById('current-player').style.display = 'block';
+
+            updatePlayerScores();
+            nextQuestion();
+        }
+
+        function updatePlayerScores() {
+            const scoresDiv = document.getElementById('player-scores');
+            scoresDiv.innerHTML = '';
+
+            players.forEach((player, index) => {
+                const card = document.createElement('div');
+                card.className = 'player-score-card';
+                if (index === currentPlayerIndex) {
+                    card.classList.add('active');
+                }
+                card.innerHTML = `
+                    <div class="name">${player.name}</div>
+                    <div class="score">${player.score} pts</div>
+                `;
+                scoresDiv.appendChild(card);
+            });
+
+            document.getElementById('current-player').textContent =
+                `${players[currentPlayerIndex].name}'s Turn!`;
+        }
+
+        function checkForWinner() {
+            // Check if all players have answered enough questions
+            if (players.every(p => p.questionsAnswered >= questionsPerPlayer)) {
+                // Find winner(s)
+                const maxScore = Math.max(...players.map(p => p.score));
+                const winners = players.filter(p => p.score === maxScore);
+
+                playSound('winner');
+
+                const feedback = document.getElementById('feedback');
+                feedback.className = 'feedback show';
+                feedback.innerHTML = `
+                    <div class="winner-announcement">
+                        🏆 ${winners.length > 1 ? "It's a tie between " + winners.map(w => w.name).join(' and ') : winners[0].name + ' wins!'} 🏆
+                        <br><br>
+                        Final Score: ${maxScore} points!
+                    </div>
+                `;
+
+                document.getElementById('next-btn').style.display = 'none';
+                return true;
+            }
+            return false;
         }
 
         // Start game
         function startGame(mode) {
+            playSound('click');
             currentMode = mode;
             currentQuestion = 0;
             askedQuestions = [];
+            isMultiplayer = false;
             document.getElementById('main-menu').style.display = 'none';
             document.getElementById('game-area').classList.add('active');
+            document.getElementById('player-scores').style.display = 'none';
+            document.getElementById('current-player').style.display = 'none';
+            document.getElementById('score-board').style.display = 'flex';
             nextQuestion();
         }
 
         // Back to menu
         function backToMenu() {
+            playSound('click');
             document.getElementById('main-menu').style.display = 'grid';
             document.getElementById('game-area').classList.remove('active');
+            document.getElementById('multiplayer-setup').classList.remove('active');
             document.getElementById('feedback').classList.remove('show');
             document.getElementById('next-btn').style.display = 'none';
+            document.getElementById('score-board').style.display = 'flex';
+            document.getElementById('player-scores').style.display = 'none';
+            document.getElementById('current-player').style.display = 'none';
+            isMultiplayer = false;
         }
 
         // Get random countries
@@ -424,6 +744,26 @@
         function nextQuestion() {
             document.getElementById('feedback').classList.remove('show');
             document.getElementById('next-btn').style.display = 'none';
+
+            // Check for multiplayer winner
+            if (isMultiplayer && checkForWinner()) {
+                return;
+            }
+
+            // In multiplayer, switch to next player after their turn
+            if (isMultiplayer) {
+                // Check if current player has finished their questions
+                if (players[currentPlayerIndex].questionsAnswered >= questionsPerPlayer) {
+                    // Move to next player
+                    currentPlayerIndex = (currentPlayerIndex + 1) % players.length;
+
+                    // Check if all players have finished
+                    if (checkForWinner()) {
+                        return;
+                    }
+                }
+                updatePlayerScores();
+            }
 
             const questionEl = document.getElementById('question');
             const optionsEl = document.getElementById('options');
@@ -468,7 +808,6 @@
                 btn.className = 'flag-option';
                 btn.innerHTML = `
                     <div class="flag-emoji">${country.flag}</div>
-                    <div>${country.name}</div>
                 `;
                 btn.onclick = () => checkAnswer(country.name === correct.name, btn);
                 document.getElementById('options').appendChild(btn);
@@ -524,19 +863,36 @@
             });
 
             if (isCorrect) {
-                score += 10;
-                streak++;
-                feedback.className = 'feedback correct show';
-                feedback.textContent = `🎉 Correct! +10 points! Streak: ${streak}`;
+                playSound('correct');
 
-                if (score > bestScore) {
-                    bestScore = score;
-                    localStorage.setItem('bestScore', bestScore);
+                if (isMultiplayer) {
+                    players[currentPlayerIndex].score += 10;
+                    players[currentPlayerIndex].questionsAnswered++;
+                    feedback.className = 'feedback correct show';
+                    feedback.textContent = `🎉 Correct, ${players[currentPlayerIndex].name}! +10 points!`;
+                } else {
+                    score += 10;
+                    streak++;
+                    feedback.className = 'feedback correct show';
+                    feedback.textContent = `🎉 Correct! +10 points! Streak: ${streak}`;
+
+                    if (score > bestScore) {
+                        bestScore = score;
+                        localStorage.setItem('bestScore', bestScore);
+                    }
                 }
             } else {
-                streak = 0;
-                feedback.className = 'feedback wrong show';
-                feedback.textContent = `❌ Oops! Try the next one!`;
+                playSound('wrong');
+
+                if (isMultiplayer) {
+                    players[currentPlayerIndex].questionsAnswered++;
+                    feedback.className = 'feedback wrong show';
+                    feedback.textContent = `❌ Not quite, ${players[currentPlayerIndex].name}! Try the next one!`;
+                } else {
+                    streak = 0;
+                    feedback.className = 'feedback wrong show';
+                    feedback.textContent = `❌ Oops! Try the next one!`;
+                }
             }
 
             updateScore();
