@@ -193,12 +193,14 @@
             display: flex;
             flex-direction: column;
             align-items: center;
+            justify-content: center;
             padding: 15px;
             border: 3px solid #667eea;
             background: white;
             border-radius: 10px;
             cursor: pointer;
             transition: all 0.2s;
+            min-height: 120px;
         }
 
         .flag-option:hover {
@@ -414,6 +416,30 @@
         .sound-toggle:hover {
             transform: scale(1.1);
         }
+
+        .difficulty-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            margin-left: 10px;
+            font-weight: bold;
+        }
+
+        .difficulty-easy {
+            background: #c8e6c9;
+            color: #2e7d32;
+        }
+
+        .difficulty-medium {
+            background: #fff9c4;
+            color: #f57f17;
+        }
+
+        .difficulty-hard {
+            background: #ffcdd2;
+            color: #c62828;
+        }
     </style>
 </head>
 <body>
@@ -506,7 +532,6 @@
             gainNode.connect(audioContext.destination);
 
             if (type === 'correct') {
-                // Happy ascending notes
                 oscillator.frequency.setValueAtTime(523.25, audioContext.currentTime);
                 oscillator.frequency.setValueAtTime(659.25, audioContext.currentTime + 0.1);
                 oscillator.frequency.setValueAtTime(783.99, audioContext.currentTime + 0.2);
@@ -515,7 +540,6 @@
                 oscillator.start(audioContext.currentTime);
                 oscillator.stop(audioContext.currentTime + 0.4);
             } else if (type === 'wrong') {
-                // Descending buzz
                 oscillator.frequency.setValueAtTime(200, audioContext.currentTime);
                 oscillator.frequency.exponentialRampToValueAtTime(100, audioContext.currentTime + 0.3);
                 oscillator.type = 'sawtooth';
@@ -524,14 +548,12 @@
                 oscillator.start(audioContext.currentTime);
                 oscillator.stop(audioContext.currentTime + 0.3);
             } else if (type === 'click') {
-                // Short blip
                 oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
                 gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
                 gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.05);
                 oscillator.start(audioContext.currentTime);
                 oscillator.stop(audioContext.currentTime + 0.05);
             } else if (type === 'winner') {
-                // Victory fanfare
                 const notes = [523.25, 659.25, 783.99, 1046.50];
                 notes.forEach((freq, i) => {
                     const osc = audioContext.createOscillator();
@@ -553,28 +575,121 @@
             playSound('click');
         }
 
-        // Game data
+        // Comprehensive country data with major cities
         const countries = [
-            { name: 'France', capital: 'Paris', flag: '🇫🇷', continent: 'Europe', fact: 'France is the most visited country in the world with over 89 million tourists per year!' },
-            { name: 'Japan', capital: 'Tokyo', flag: '🇯🇵', continent: 'Asia', fact: 'Japan has more than 6,800 islands! The four largest are Honshu, Hokkaido, Kyushu, and Shikoku.' },
-            { name: 'Brazil', capital: 'Brasília', flag: '🇧🇷', continent: 'South America', fact: 'The Amazon Rainforest in Brazil produces 20% of the world\'s oxygen!' },
-            { name: 'Egypt', capital: 'Cairo', flag: '🇪🇬', continent: 'Africa', fact: 'The Great Pyramid of Giza was the tallest man-made structure for over 3,800 years!' },
-            { name: 'Australia', capital: 'Canberra', flag: '🇦🇺', continent: 'Oceania', fact: 'Australia is home to 21 of the world\'s 25 most venomous snakes!' },
-            { name: 'Canada', capital: 'Ottawa', flag: '🇨🇦', continent: 'North America', fact: 'Canada has the longest coastline of any country in the world - over 202,080 km!' },
-            { name: 'India', capital: 'New Delhi', flag: '🇮🇳', continent: 'Asia', fact: 'India has 22 official languages and over 1,600 spoken languages!' },
-            { name: 'Italy', capital: 'Rome', flag: '🇮🇹', continent: 'Europe', fact: 'Italy has more UNESCO World Heritage Sites than any other country - over 50!' },
-            { name: 'Mexico', capital: 'Mexico City', flag: '🇲🇽', continent: 'North America', fact: 'Mexico City is built on a lake! The Aztecs built it on Lake Texcoco.' },
-            { name: 'Kenya', capital: 'Nairobi', flag: '🇰🇪', continent: 'Africa', fact: 'Kenya is home to the Great Migration, where over 1.5 million wildebeest travel each year!' },
-            { name: 'Spain', capital: 'Madrid', flag: '🇪🇸', continent: 'Europe', fact: 'Spanish is the second most spoken language in the world by native speakers!' },
-            { name: 'China', capital: 'Beijing', flag: '🇨🇳', continent: 'Asia', fact: 'The Great Wall of China is over 13,000 miles long and took over 2,000 years to build!' },
-            { name: 'Argentina', capital: 'Buenos Aires', flag: '🇦🇷', continent: 'South America', fact: 'Argentina is home to the world\'s widest avenue - Avenida 9 de Julio has 12 lanes!' },
-            { name: 'Norway', capital: 'Oslo', flag: '🇳🇴', continent: 'Europe', fact: 'Norway has the longest road tunnel in the world - the Lærdal Tunnel is 24.5 km long!' },
-            { name: 'New Zealand', capital: 'Wellington', flag: '🇳🇿', continent: 'Oceania', fact: 'New Zealand was the last major landmass to be settled by humans, around 700 years ago!' },
-            { name: 'South Africa', capital: 'Pretoria', flag: '🇿🇦', continent: 'Africa', fact: 'South Africa has 11 official languages, the most of any country!' },
-            { name: 'Greece', capital: 'Athens', flag: '🇬🇷', continent: 'Europe', fact: 'Greece has over 2,000 islands, but only about 170 are inhabited!' },
-            { name: 'Thailand', capital: 'Bangkok', flag: '🇹🇭', continent: 'Asia', fact: 'Thailand is the only Southeast Asian country that was never colonized by Europeans!' },
-            { name: 'Peru', capital: 'Lima', flag: '🇵🇪', continent: 'South America', fact: 'Machu Picchu in Peru was built around 1450 and is one of the New Seven Wonders of the World!' },
-            { name: 'Turkey', capital: 'Ankara', flag: '🇹🇷', continent: 'Europe/Asia', fact: 'Turkey is on two continents - Europe and Asia - separated by the Bosphorus Strait!' }
+            { name: 'Afghanistan', capital: 'Kabul', cities: ['Kandahar', 'Herat', 'Mazar-i-Sharif'], flag: '🇦🇫', continent: 'Asia', fact: 'Afghanistan is home to the Hindu Kush mountain range!' },
+            { name: 'Albania', capital: 'Tirana', cities: ['Durrës', 'Vlorë', 'Shkodër'], flag: '🇦🇱', continent: 'Europe', fact: 'Albania has over 750,000 bunkers built during the communist era!' },
+            { name: 'Algeria', capital: 'Algiers', cities: ['Oran', 'Constantine', 'Annaba'], flag: '🇩🇿', continent: 'Africa', fact: 'Algeria is the largest country in Africa!' },
+            { name: 'Argentina', capital: 'Buenos Aires', cities: ['Córdoba', 'Rosario', 'Mendoza'], flag: '🇦🇷', continent: 'South America', fact: 'Argentina is home to the world\'s widest avenue - Avenida 9 de Julio has 12 lanes!' },
+            { name: 'Armenia', capital: 'Yerevan', cities: ['Gyumri', 'Vanadzor', 'Vagharshapat'], flag: '🇦🇲', continent: 'Asia', fact: 'Armenia was the first country to adopt Christianity as its state religion!' },
+            { name: 'Australia', capital: 'Canberra', cities: ['Sydney', 'Melbourne', 'Brisbane', 'Perth'], flag: '🇦🇺', continent: 'Oceania', fact: 'Australia is home to 21 of the world\'s 25 most venomous snakes!' },
+            { name: 'Austria', capital: 'Vienna', cities: ['Graz', 'Linz', 'Salzburg', 'Innsbruck'], flag: '🇦🇹', continent: 'Europe', fact: 'Austria is famous for being Mozart\'s birthplace!' },
+            { name: 'Azerbaijan', capital: 'Baku', cities: ['Ganja', 'Sumqayit', 'Lankaran'], flag: '🇦🇿', continent: 'Asia', fact: 'Azerbaijan has mud volcanoes - nearly half of all mud volcanoes on Earth!' },
+            { name: 'Bangladesh', capital: 'Dhaka', cities: ['Chittagong', 'Khulna', 'Rajshahi'], flag: '🇧🇩', continent: 'Asia', fact: 'Bangladesh has the world\'s longest natural beach - Cox\'s Bazar!' },
+            { name: 'Belarus', capital: 'Minsk', cities: ['Gomel', 'Mogilev', 'Vitebsk'], flag: '🇧🇾', continent: 'Europe', fact: 'Belarus is home to Europe\'s last remaining primeval forest!' },
+            { name: 'Belgium', capital: 'Brussels', cities: ['Antwerp', 'Ghent', 'Bruges', 'Liège'], flag: '🇧🇪', continent: 'Europe', fact: 'Belgium produces over 220,000 tons of chocolate per year!' },
+            { name: 'Bolivia', capital: 'La Paz', cities: ['Santa Cruz', 'Cochabamba', 'Sucre'], flag: '🇧🇴', continent: 'South America', fact: 'Bolivia has two capitals - La Paz (administrative) and Sucre (constitutional)!' },
+            { name: 'Bosnia and Herzegovina', capital: 'Sarajevo', cities: ['Banja Luka', 'Tuzla', 'Zenica'], flag: '🇧🇦', continent: 'Europe', fact: 'Sarajevo is known as the "Jerusalem of Europe" for its religious diversity!' },
+            { name: 'Brazil', capital: 'Brasília', cities: ['São Paulo', 'Rio de Janeiro', 'Salvador', 'Fortaleza'], flag: '🇧🇷', continent: 'South America', fact: 'The Amazon Rainforest in Brazil produces 20% of the world\'s oxygen!' },
+            { name: 'Bulgaria', capital: 'Sofia', cities: ['Plovdiv', 'Varna', 'Burgas'], flag: '🇧🇬', continent: 'Europe', fact: 'Bulgaria is the world\'s leading producer of rose oil!' },
+            { name: 'Cambodia', capital: 'Phnom Penh', cities: ['Siem Reap', 'Battambang', 'Sihanoukville'], flag: '🇰🇭', continent: 'Asia', fact: 'Cambodia is home to Angkor Wat, the world\'s largest religious monument!' },
+            { name: 'Cameroon', capital: 'Yaoundé', cities: ['Douala', 'Garoua', 'Bamenda'], flag: '🇨🇲', continent: 'Africa', fact: 'Cameroon is called "Africa in miniature" for its geological and cultural diversity!' },
+            { name: 'Canada', capital: 'Ottawa', cities: ['Toronto', 'Montreal', 'Vancouver', 'Calgary'], flag: '🇨🇦', continent: 'North America', fact: 'Canada has the longest coastline of any country in the world - over 202,080 km!' },
+            { name: 'Chile', capital: 'Santiago', cities: ['Valparaíso', 'Concepción', 'La Serena'], flag: '🇨🇱', continent: 'South America', fact: 'Chile is over 4,300 km long but only 177 km wide on average!' },
+            { name: 'China', capital: 'Beijing', cities: ['Shanghai', 'Guangzhou', 'Shenzhen', 'Chengdu'], flag: '🇨🇳', continent: 'Asia', fact: 'The Great Wall of China is over 13,000 miles long and took over 2,000 years to build!' },
+            { name: 'Colombia', capital: 'Bogotá', cities: ['Medellín', 'Cali', 'Barranquilla', 'Cartagena'], flag: '🇨🇴', continent: 'South America', fact: 'Colombia is the world\'s leading source of emeralds!' },
+            { name: 'Costa Rica', capital: 'San José', cities: ['Limón', 'Alajuela', 'Heredia'], flag: '🇨🇷', continent: 'North America', fact: 'Costa Rica has no army - it was abolished in 1949!' },
+            { name: 'Croatia', capital: 'Zagreb', cities: ['Split', 'Rijeka', 'Dubrovnik'], flag: '🇭🇷', continent: 'Europe', fact: 'Croatia invented the necktie - it comes from the Croatian word "Hrvat"!' },
+            { name: 'Cuba', capital: 'Havana', cities: ['Santiago de Cuba', 'Camagüey', 'Holguín'], flag: '🇨🇺', continent: 'North America', fact: 'Cuba has one of the highest literacy rates in the world at 99.8%!' },
+            { name: 'Czech Republic', capital: 'Prague', cities: ['Brno', 'Ostrava', 'Plzeň'], flag: '🇨🇿', continent: 'Europe', fact: 'The Czech Republic consumes the most beer per capita in the world!' },
+            { name: 'Denmark', capital: 'Copenhagen', cities: ['Aarhus', 'Odense', 'Aalborg'], flag: '🇩🇰', continent: 'Europe', fact: 'Denmark is consistently ranked as one of the happiest countries in the world!' },
+            { name: 'Dominican Republic', capital: 'Santo Domingo', cities: ['Santiago', 'La Romana', 'San Pedro de Macorís'], flag: '🇩🇴', continent: 'North America', fact: 'The Dominican Republic shares the island of Hispaniola with Haiti!' },
+            { name: 'Ecuador', capital: 'Quito', cities: ['Guayaquil', 'Cuenca', 'Ambato'], flag: '🇪🇨', continent: 'South America', fact: 'Ecuador is named after the equator which runs through the country!' },
+            { name: 'Egypt', capital: 'Cairo', cities: ['Alexandria', 'Giza', 'Luxor', 'Aswan'], flag: '🇪🇬', continent: 'Africa', fact: 'The Great Pyramid of Giza was the tallest man-made structure for over 3,800 years!' },
+            { name: 'Estonia', capital: 'Tallinn', cities: ['Tartu', 'Narva', 'Pärnu'], flag: '🇪🇪', continent: 'Europe', fact: 'Estonia is one of the most digitally advanced countries in the world!' },
+            { name: 'Ethiopia', capital: 'Addis Ababa', cities: ['Dire Dawa', 'Mekelle', 'Gondar'], flag: '🇪🇹', continent: 'Africa', fact: 'Ethiopia is the only African country never colonized by Europeans!' },
+            { name: 'Finland', capital: 'Helsinki', cities: ['Espoo', 'Tampere', 'Vantaa', 'Oulu'], flag: '🇫🇮', continent: 'Europe', fact: 'Finland has more saunas than cars - about 3 million saunas for 5.5 million people!' },
+            { name: 'France', capital: 'Paris', cities: ['Marseille', 'Lyon', 'Toulouse', 'Nice'], flag: '🇫🇷', continent: 'Europe', fact: 'France is the most visited country in the world with over 89 million tourists per year!' },
+            { name: 'Georgia', capital: 'Tbilisi', cities: ['Batumi', 'Kutaisi', 'Rustavi'], flag: '🇬🇪', continent: 'Asia', fact: 'Georgia is considered the birthplace of wine - winemaking here dates back 8,000 years!' },
+            { name: 'Germany', capital: 'Berlin', cities: ['Munich', 'Hamburg', 'Frankfurt', 'Cologne'], flag: '🇩🇪', continent: 'Europe', fact: 'Germany has over 1,500 different types of beer!' },
+            { name: 'Ghana', capital: 'Accra', cities: ['Kumasi', 'Tamale', 'Sekondi-Takoradi'], flag: '🇬🇭', continent: 'Africa', fact: 'Ghana was the first sub-Saharan African country to gain independence!' },
+            { name: 'Greece', capital: 'Athens', cities: ['Thessaloniki', 'Patras', 'Heraklion'], flag: '🇬🇷', continent: 'Europe', fact: 'Greece has over 2,000 islands, but only about 170 are inhabited!' },
+            { name: 'Guatemala', capital: 'Guatemala City', cities: ['Quetzaltenango', 'Antigua', 'Escuintla'], flag: '🇬🇹', continent: 'North America', fact: 'Guatemala has more than 30 volcanoes!' },
+            { name: 'Haiti', capital: 'Port-au-Prince', cities: ['Cap-Haïtien', 'Gonaïves', 'Les Cayes'], flag: '🇭🇹', continent: 'North America', fact: 'Haiti was the first independent nation of Latin America and the Caribbean!' },
+            { name: 'Honduras', capital: 'Tegucigalpa', cities: ['San Pedro Sula', 'Choloma', 'La Ceiba'], flag: '🇭🇳', continent: 'North America', fact: 'Honduras is home to the ancient Mayan city of Copán!' },
+            { name: 'Hungary', capital: 'Budapest', cities: ['Debrecen', 'Szeged', 'Miskolc'], flag: '🇭🇺', continent: 'Europe', fact: 'The Rubik\'s Cube was invented by Hungarian Ernő Rubik!' },
+            { name: 'Iceland', capital: 'Reykjavik', cities: ['Kópavogur', 'Hafnarfjörður', 'Akureyri'], flag: '🇮🇸', continent: 'Europe', fact: 'Iceland has no mosquitoes!' },
+            { name: 'India', capital: 'New Delhi', cities: ['Mumbai', 'Bangalore', 'Kolkata', 'Chennai'], flag: '🇮🇳', continent: 'Asia', fact: 'India has 22 official languages and over 1,600 spoken languages!' },
+            { name: 'Indonesia', capital: 'Jakarta', cities: ['Surabaya', 'Bandung', 'Medan', 'Semarang'], flag: '🇮🇩', continent: 'Asia', fact: 'Indonesia is made up of over 17,000 islands!' },
+            { name: 'Iran', capital: 'Tehran', cities: ['Mashhad', 'Isfahan', 'Karaj', 'Shiraz'], flag: '🇮🇷', continent: 'Asia', fact: 'Iran is home to one of the world\'s oldest civilizations - Persia!' },
+            { name: 'Iraq', capital: 'Baghdad', cities: ['Basra', 'Mosul', 'Erbil', 'Najaf'], flag: '🇮🇶', continent: 'Asia', fact: 'Iraq is often called the "Cradle of Civilization"!' },
+            { name: 'Ireland', capital: 'Dublin', cities: ['Cork', 'Limerick', 'Galway', 'Waterford'], flag: '🇮🇪', continent: 'Europe', fact: 'There are no snakes in Ireland!' },
+            { name: 'Israel', capital: 'Jerusalem', cities: ['Tel Aviv', 'Haifa', 'Beersheba'], flag: '🇮🇱', continent: 'Asia', fact: 'The Dead Sea in Israel is the lowest point on Earth!' },
+            { name: 'Italy', capital: 'Rome', cities: ['Milan', 'Naples', 'Turin', 'Florence'], flag: '🇮🇹', continent: 'Europe', fact: 'Italy has more UNESCO World Heritage Sites than any other country - over 50!' },
+            { name: 'Jamaica', capital: 'Kingston', cities: ['Montego Bay', 'Spanish Town', 'Portmore'], flag: '🇯🇲', continent: 'North America', fact: 'Jamaica is the birthplace of reggae music!' },
+            { name: 'Japan', capital: 'Tokyo', cities: ['Osaka', 'Kyoto', 'Yokohama', 'Nagoya'], flag: '🇯🇵', continent: 'Asia', fact: 'Japan has more than 6,800 islands! The four largest are Honshu, Hokkaido, Kyushu, and Shikoku.' },
+            { name: 'Jordan', capital: 'Amman', cities: ['Zarqa', 'Irbid', 'Aqaba'], flag: '🇯🇴', continent: 'Asia', fact: 'Jordan is home to the ancient city of Petra, one of the New Seven Wonders!' },
+            { name: 'Kazakhstan', capital: 'Astana', cities: ['Almaty', 'Shymkent', 'Karaganda'], flag: '🇰🇿', continent: 'Asia', fact: 'Kazakhstan is the world\'s largest landlocked country!' },
+            { name: 'Kenya', capital: 'Nairobi', cities: ['Mombasa', 'Kisumu', 'Nakuru'], flag: '🇰🇪', continent: 'Africa', fact: 'Kenya is home to the Great Migration, where over 1.5 million wildebeest travel each year!' },
+            { name: 'Kuwait', capital: 'Kuwait City', cities: ['Hawalli', 'Salmiya', 'Farwaniya'], flag: '🇰🇼', continent: 'Asia', fact: 'Kuwait has no permanent rivers or lakes!' },
+            { name: 'Latvia', capital: 'Riga', cities: ['Daugavpils', 'Liepāja', 'Jelgava'], flag: '🇱🇻', continent: 'Europe', fact: 'Latvia has one of the fastest internet speeds in the world!' },
+            { name: 'Lebanon', capital: 'Beirut', cities: ['Tripoli', 'Sidon', 'Tyre'], flag: '🇱🇧', continent: 'Asia', fact: 'Lebanon is home to some of the oldest cities in the world!' },
+            { name: 'Libya', capital: 'Tripoli', cities: ['Benghazi', 'Misrata', 'Bayda'], flag: '🇱🇾', continent: 'Africa', fact: 'Over 90% of Libya is desert!' },
+            { name: 'Lithuania', capital: 'Vilnius', cities: ['Kaunas', 'Klaipėda', 'Šiauliai'], flag: '🇱🇹', continent: 'Europe', fact: 'Lithuania was the first Soviet state to declare independence!' },
+            { name: 'Malaysia', capital: 'Kuala Lumpur', cities: ['George Town', 'Ipoh', 'Johor Bahru'], flag: '🇲🇾', continent: 'Asia', fact: 'Malaysia is home to the world\'s tallest twin towers - Petronas Towers!' },
+            { name: 'Mexico', capital: 'Mexico City', cities: ['Guadalajara', 'Monterrey', 'Puebla', 'Tijuana'], flag: '🇲🇽', continent: 'North America', fact: 'Mexico City is built on a lake! The Aztecs built it on Lake Texcoco.' },
+            { name: 'Mongolia', capital: 'Ulaanbaatar', cities: ['Erdenet', 'Darkhan', 'Choibalsan'], flag: '🇲🇳', continent: 'Asia', fact: 'Mongolia is the least densely populated country in the world!' },
+            { name: 'Morocco', capital: 'Rabat', cities: ['Casablanca', 'Fez', 'Marrakech', 'Tangier'], flag: '🇲🇦', continent: 'Africa', fact: 'Morocco is the only African country with Atlantic and Mediterranean coastlines!' },
+            { name: 'Myanmar', capital: 'Naypyidaw', cities: ['Yangon', 'Mandalay', 'Bago'], flag: '🇲🇲', continent: 'Asia', fact: 'Myanmar has over 100 ethnic groups!' },
+            { name: 'Nepal', capital: 'Kathmandu', cities: ['Pokhara', 'Lalitpur', 'Bharatpur'], flag: '🇳🇵', continent: 'Asia', fact: 'Nepal is home to Mount Everest, the world\'s highest peak!' },
+            { name: 'Netherlands', capital: 'Amsterdam', cities: ['Rotterdam', 'The Hague', 'Utrecht'], flag: '🇳🇱', continent: 'Europe', fact: 'The Netherlands has more bicycles than people!' },
+            { name: 'New Zealand', capital: 'Wellington', cities: ['Auckland', 'Christchurch', 'Hamilton'], flag: '🇳🇿', continent: 'Oceania', fact: 'New Zealand was the last major landmass to be settled by humans, around 700 years ago!' },
+            { name: 'Nicaragua', capital: 'Managua', cities: ['León', 'Granada', 'Masaya'], flag: '🇳🇮', continent: 'North America', fact: 'Nicaragua has the largest lake in Central America - Lake Nicaragua!' },
+            { name: 'Nigeria', capital: 'Abuja', cities: ['Lagos', 'Kano', 'Ibadan', 'Port Harcourt'], flag: '🇳🇬', continent: 'Africa', fact: 'Nigeria is the most populous country in Africa with over 200 million people!' },
+            { name: 'North Korea', capital: 'Pyongyang', cities: ['Hamhung', 'Chongjin', 'Nampo'], flag: '🇰🇵', continent: 'Asia', fact: 'North Korea uses a different calendar - it\'s based on Kim Il-sung\'s birth year!' },
+            { name: 'Norway', capital: 'Oslo', cities: ['Bergen', 'Stavanger', 'Trondheim', 'Tromsø'], flag: '🇳🇴', continent: 'Europe', fact: 'Norway has the longest road tunnel in the world - the Lærdal Tunnel is 24.5 km long!' },
+            { name: 'Oman', capital: 'Muscat', cities: ['Salalah', 'Sohar', 'Nizwa'], flag: '🇴🇲', continent: 'Asia', fact: 'Oman is one of the oldest independent states in the Arab world!' },
+            { name: 'Pakistan', capital: 'Islamabad', cities: ['Karachi', 'Lahore', 'Faisalabad', 'Rawalpindi'], flag: '🇵🇰', continent: 'Asia', fact: 'Pakistan has the second-highest mountain in the world - K2!' },
+            { name: 'Panama', capital: 'Panama City', cities: ['Colón', 'David', 'La Chorrera'], flag: '🇵🇦', continent: 'North America', fact: 'The Panama Canal connects the Atlantic and Pacific Oceans!' },
+            { name: 'Paraguay', capital: 'Asunción', cities: ['Ciudad del Este', 'San Lorenzo', 'Luque'], flag: '🇵🇾', continent: 'South America', fact: 'Paraguay is one of only two landlocked countries in South America!' },
+            { name: 'Peru', capital: 'Lima', cities: ['Cusco', 'Arequipa', 'Trujillo', 'Chiclayo'], flag: '🇵🇪', continent: 'South America', fact: 'Machu Picchu in Peru was built around 1450 and is one of the New Seven Wonders of the World!' },
+            { name: 'Philippines', capital: 'Manila', cities: ['Quezon City', 'Davao', 'Cebu City'], flag: '🇵🇭', continent: 'Asia', fact: 'The Philippines consists of over 7,600 islands!' },
+            { name: 'Poland', capital: 'Warsaw', cities: ['Kraków', 'Łódź', 'Wrocław', 'Poznań'], flag: '🇵🇱', continent: 'Europe', fact: 'Poland is the birthplace of Marie Curie, the first woman to win a Nobel Prize!' },
+            { name: 'Portugal', capital: 'Lisbon', cities: ['Porto', 'Braga', 'Coimbra', 'Faro'], flag: '🇵🇹', continent: 'Europe', fact: 'Portugal is the world\'s largest cork producer!' },
+            { name: 'Qatar', capital: 'Doha', cities: ['Al Rayyan', 'Umm Salal', 'Al Wakrah'], flag: '🇶🇦', continent: 'Asia', fact: 'Qatar has the highest per capita income in the world!' },
+            { name: 'Romania', capital: 'Bucharest', cities: ['Cluj-Napoca', 'Timișoara', 'Iași', 'Brașov'], flag: '🇷🇴', continent: 'Europe', fact: 'Romania is home to the legend of Dracula - Bran Castle!' },
+            { name: 'Russia', capital: 'Moscow', cities: ['Saint Petersburg', 'Novosibirsk', 'Yekaterinburg', 'Kazan'], flag: '🇷🇺', continent: 'Europe/Asia', fact: 'Russia is the largest country in the world by land area!' },
+            { name: 'Saudi Arabia', capital: 'Riyadh', cities: ['Jeddah', 'Mecca', 'Medina', 'Dammam'], flag: '🇸🇦', continent: 'Asia', fact: 'Saudi Arabia is the birthplace of Islam!' },
+            { name: 'Senegal', capital: 'Dakar', cities: ['Touba', 'Thiès', 'Kaolack'], flag: '🇸🇳', continent: 'Africa', fact: 'Senegal\'s Lake Retba is naturally pink!' },
+            { name: 'Serbia', capital: 'Belgrade', cities: ['Novi Sad', 'Niš', 'Kragujevac'], flag: '🇷🇸', continent: 'Europe', fact: 'Serbia has one of the oldest cities in Europe - Belgrade has been inhabited for over 7,000 years!' },
+            { name: 'Singapore', capital: 'Singapore', cities: ['Jurong', 'Tampines', 'Woodlands'], flag: '🇸🇬', continent: 'Asia', fact: 'Singapore is both a city and a country!' },
+            { name: 'Slovakia', capital: 'Bratislava', cities: ['Košice', 'Prešov', 'Žilina'], flag: '🇸🇰', continent: 'Europe', fact: 'Slovakia has more than 180 castles!' },
+            { name: 'Slovenia', capital: 'Ljubljana', cities: ['Maribor', 'Celje', 'Kranj'], flag: '🇸🇮', continent: 'Europe', fact: 'Slovenia is one of the most forested countries in Europe!' },
+            { name: 'South Africa', capital: 'Pretoria', cities: ['Johannesburg', 'Cape Town', 'Durban', 'Port Elizabeth'], flag: '🇿🇦', continent: 'Africa', fact: 'South Africa has 11 official languages, the most of any country!' },
+            { name: 'South Korea', capital: 'Seoul', cities: ['Busan', 'Incheon', 'Daegu', 'Daejeon'], flag: '🇰🇷', continent: 'Asia', fact: 'South Korea has the fastest average internet speed in the world!' },
+            { name: 'Spain', capital: 'Madrid', cities: ['Barcelona', 'Valencia', 'Seville', 'Bilbao'], flag: '🇪🇸', continent: 'Europe', fact: 'Spanish is the second most spoken language in the world by native speakers!' },
+            { name: 'Sri Lanka', capital: 'Colombo', cities: ['Kandy', 'Galle', 'Jaffna'], flag: '🇱🇰', continent: 'Asia', fact: 'Sri Lanka was the first country in the world to have a female prime minister!' },
+            { name: 'Sudan', capital: 'Khartoum', cities: ['Omdurman', 'Port Sudan', 'Kassala'], flag: '🇸🇩', continent: 'Africa', fact: 'Sudan has more pyramids than Egypt - over 200!' },
+            { name: 'Sweden', capital: 'Stockholm', cities: ['Gothenburg', 'Malmö', 'Uppsala'], flag: '🇸🇪', continent: 'Europe', fact: 'Sweden has not been to war since 1814!' },
+            { name: 'Switzerland', capital: 'Bern', cities: ['Zurich', 'Geneva', 'Basel', 'Lausanne'], flag: '🇨🇭', continent: 'Europe', fact: 'Switzerland has four official languages!' },
+            { name: 'Syria', capital: 'Damascus', cities: ['Aleppo', 'Homs', 'Latakia'], flag: '🇸🇾', continent: 'Asia', fact: 'Damascus is one of the oldest continuously inhabited cities in the world!' },
+            { name: 'Taiwan', capital: 'Taipei', cities: ['Kaohsiung', 'Taichung', 'Tainan'], flag: '🇹🇼', continent: 'Asia', fact: 'Taiwan is home to the world\'s tallest building from 2004-2010 - Taipei 101!' },
+            { name: 'Tanzania', capital: 'Dodoma', cities: ['Dar es Salaam', 'Mwanza', 'Arusha'], flag: '🇹🇿', continent: 'Africa', fact: 'Tanzania is home to Mount Kilimanjaro, Africa\'s highest peak!' },
+            { name: 'Thailand', capital: 'Bangkok', cities: ['Chiang Mai', 'Phuket', 'Pattaya', 'Nakhon Ratchasima'], flag: '🇹🇭', continent: 'Asia', fact: 'Thailand is the only Southeast Asian country that was never colonized by Europeans!' },
+            { name: 'Tunisia', capital: 'Tunis', cities: ['Sfax', 'Sousse', 'Kairouan'], flag: '🇹🇳', continent: 'Africa', fact: 'Tunisia is home to the ancient city of Carthage!' },
+            { name: 'Turkey', capital: 'Ankara', cities: ['Istanbul', 'Izmir', 'Bursa', 'Antalya'], flag: '🇹🇷', continent: 'Europe/Asia', fact: 'Turkey is on two continents - Europe and Asia - separated by the Bosphorus Strait!' },
+            { name: 'Uganda', capital: 'Kampala', cities: ['Gulu', 'Lira', 'Mbarara'], flag: '🇺🇬', continent: 'Africa', fact: 'Uganda is home to half of the world\'s mountain gorillas!' },
+            { name: 'Ukraine', capital: 'Kyiv', cities: ['Kharkiv', 'Odesa', 'Dnipro', 'Lviv'], flag: '🇺🇦', continent: 'Europe', fact: 'Ukraine is the largest country entirely within Europe!' },
+            { name: 'United Arab Emirates', capital: 'Abu Dhabi', cities: ['Dubai', 'Sharjah', 'Ajman'], flag: '🇦🇪', continent: 'Asia', fact: 'The UAE is home to the world\'s tallest building - Burj Khalifa!' },
+            { name: 'United Kingdom', capital: 'London', cities: ['Birmingham', 'Manchester', 'Glasgow', 'Liverpool'], flag: '🇬🇧', continent: 'Europe', fact: 'The UK invented the World Wide Web!' },
+            { name: 'United States', capital: 'Washington, D.C.', cities: ['New York', 'Los Angeles', 'Chicago', 'Houston'], flag: '🇺🇸', continent: 'North America', fact: 'The USA has no official language at the federal level!' },
+            { name: 'Uruguay', capital: 'Montevideo', cities: ['Salto', 'Paysandú', 'Las Piedras'], flag: '🇺🇾', continent: 'South America', fact: 'Uruguay was the first country to legalize marijuana!' },
+            { name: 'Uzbekistan', capital: 'Tashkent', cities: ['Samarkand', 'Bukhara', 'Namangan'], flag: '🇺🇿', continent: 'Asia', fact: 'Uzbekistan is doubly landlocked - surrounded only by other landlocked countries!' },
+            { name: 'Venezuela', capital: 'Caracas', cities: ['Maracaibo', 'Valencia', 'Barquisimeto'], flag: '🇻🇪', continent: 'South America', fact: 'Venezuela is home to Angel Falls, the world\'s highest waterfall!' },
+            { name: 'Vietnam', capital: 'Hanoi', cities: ['Ho Chi Minh City', 'Da Nang', 'Haiphong'], flag: '🇻🇳', continent: 'Asia', fact: 'Vietnam is the world\'s largest exporter of cashew nuts!' },
+            { name: 'Yemen', capital: 'Sana\'a', cities: ['Aden', 'Taiz', 'Hodeidah'], flag: '🇾🇪', continent: 'Asia', fact: 'Yemen was home to the ancient Kingdom of Sheba!' },
+            { name: 'Zambia', capital: 'Lusaka', cities: ['Kitwe', 'Ndola', 'Kabwe'], flag: '🇿🇲', continent: 'Africa', fact: 'Zambia is home to the mighty Victoria Falls!' },
+            { name: 'Zimbabwe', capital: 'Harare', cities: ['Bulawayo', 'Chitungwiza', 'Mutare'], flag: '🇿🇼', continent: 'Africa', fact: 'Zimbabwe is home to the Great Zimbabwe ruins, Africa\'s largest ancient structure!' }
         ];
 
         const geographyQuestions = [
@@ -587,7 +702,12 @@
             { question: 'Which ocean is the deepest?', options: ['Pacific Ocean', 'Atlantic Ocean', 'Indian Ocean', 'Arctic Ocean'], answer: 'Pacific Ocean' },
             { question: 'How many continents are there?', options: ['7', '5', '6', '8'], answer: '7' },
             { question: 'Which is the largest country by area?', options: ['Russia', 'Canada', 'China', 'United States'], answer: 'Russia' },
-            { question: 'What is the driest place on Earth?', options: ['Atacama Desert', 'Sahara Desert', 'Death Valley', 'Antarctica'], answer: 'Atacama Desert' }
+            { question: 'What is the driest place on Earth?', options: ['Atacama Desert', 'Sahara Desert', 'Death Valley', 'Antarctica'], answer: 'Atacama Desert' },
+            { question: 'Which river flows through the Grand Canyon?', options: ['Colorado River', 'Mississippi River', 'Columbia River', 'Rio Grande'], answer: 'Colorado River' },
+            { question: 'What is the capital of the European Union?', options: ['Brussels', 'Paris', 'Berlin', 'Amsterdam'], answer: 'Brussels' },
+            { question: 'Which country has the most time zones?', options: ['France', 'Russia', 'United States', 'Australia'], answer: 'France' },
+            { question: 'What is the largest island in the world?', options: ['Greenland', 'New Guinea', 'Borneo', 'Madagascar'], answer: 'Greenland' },
+            { question: 'Which sea is the saltiest?', options: ['Dead Sea', 'Red Sea', 'Black Sea', 'Caspian Sea'], answer: 'Dead Sea' }
         ];
 
         // Game state
@@ -597,12 +717,28 @@
         let streak = 0;
         let bestScore = parseInt(localStorage.getItem('bestScore')) || 0;
         let askedQuestions = [];
+        let askedCountries = [];
+        let askedGeoQuestions = [];
 
         // Multiplayer state
         let isMultiplayer = false;
         let players = [];
         let currentPlayerIndex = 0;
         let questionsPerPlayer = 5;
+
+        // Difficulty settings
+        function getDifficulty() {
+            if (streak >= 5) return 'hard';
+            if (streak >= 3) return 'medium';
+            return 'easy';
+        }
+
+        function getDifficultyBadge() {
+            const diff = getDifficulty();
+            if (diff === 'hard') return '<span class="difficulty-badge difficulty-hard">HARD</span>';
+            if (diff === 'medium') return '<span class="difficulty-badge difficulty-medium">MEDIUM</span>';
+            return '<span class="difficulty-badge difficulty-easy">EASY</span>';
+        }
 
         // Update score display
         function updateScore() {
@@ -626,7 +762,6 @@
             playSound('click');
             players = [];
 
-            // Collect player names
             for (let i = 1; i <= 4; i++) {
                 const playerName = document.getElementById(`player${i}`).value.trim();
                 if (playerName) {
@@ -641,11 +776,11 @@
 
             isMultiplayer = true;
             currentPlayerIndex = 0;
+            askedCountries = [];
+            askedGeoQuestions = [];
 
-            // Hide score board and show player scores
             document.getElementById('score-board').style.display = 'none';
 
-            // Start with random mode
             const modes = ['capitals', 'flags', 'geography'];
             currentMode = modes[Math.floor(Math.random() * modes.length)];
 
@@ -680,9 +815,7 @@
         }
 
         function checkForWinner() {
-            // Check if all players have answered enough questions
             if (players.every(p => p.questionsAnswered >= questionsPerPlayer)) {
-                // Find winner(s)
                 const maxScore = Math.max(...players.map(p => p.score));
                 const winners = players.filter(p => p.score === maxScore);
 
@@ -710,6 +843,8 @@
             currentMode = mode;
             currentQuestion = 0;
             askedQuestions = [];
+            askedCountries = [];
+            askedGeoQuestions = [];
             isMultiplayer = false;
             document.getElementById('main-menu').style.display = 'none';
             document.getElementById('game-area').classList.add('active');
@@ -733,11 +868,33 @@
             isMultiplayer = false;
         }
 
-        // Get random countries
+        // Get random countries excluding already asked ones
         function getRandomCountries(count, exclude = null) {
-            const available = countries.filter(c => c !== exclude);
+            const available = countries.filter(c =>
+                c !== exclude && !askedCountries.includes(c.name)
+            );
+
+            if (available.length < count) {
+                askedCountries = [];
+                return countries.filter(c => c !== exclude)
+                    .sort(() => Math.random() - 0.5)
+                    .slice(0, count);
+            }
+
             const shuffled = available.sort(() => Math.random() - 0.5);
             return shuffled.slice(0, count);
+        }
+
+        // Get unused country
+        function getUnusedCountry() {
+            const available = countries.filter(c => !askedCountries.includes(c.name));
+
+            if (available.length === 0) {
+                askedCountries = [];
+                return countries[Math.floor(Math.random() * countries.length)];
+            }
+
+            return available[Math.floor(Math.random() * available.length)];
         }
 
         // Next question
@@ -745,19 +902,14 @@
             document.getElementById('feedback').classList.remove('show');
             document.getElementById('next-btn').style.display = 'none';
 
-            // Check for multiplayer winner
             if (isMultiplayer && checkForWinner()) {
                 return;
             }
 
-            // In multiplayer, switch to next player after their turn
             if (isMultiplayer) {
-                // Check if current player has finished their questions
                 if (players[currentPlayerIndex].questionsAnswered >= questionsPerPlayer) {
-                    // Move to next player
                     currentPlayerIndex = (currentPlayerIndex + 1) % players.length;
 
-                    // Check if all players have finished
                     if (checkForWinner()) {
                         return;
                     }
@@ -780,28 +932,66 @@
             }
         }
 
-        // Show capitals question
+        // Show capitals question with difficulty scaling
         function showCapitalsQuestion() {
-            const correct = countries[Math.floor(Math.random() * countries.length)];
-            const options = [correct, ...getRandomCountries(3, correct)].sort(() => Math.random() - 0.5);
+            const correct = getUnusedCountry();
+            askedCountries.push(correct.name);
 
-            document.getElementById('question').textContent = `What is the capital of ${correct.name}?`;
+            const difficulty = getDifficulty();
+            const options = [correct];
 
-            options.forEach(country => {
-                const btn = document.createElement('button');
-                btn.className = 'option-btn';
-                btn.textContent = country.capital;
-                btn.onclick = () => checkAnswer(country.capital === correct.capital, btn);
-                document.getElementById('options').appendChild(btn);
-            });
+            // For hard difficulty, include other cities from the same country
+            if (difficulty === 'hard' && correct.cities && correct.cities.length > 0) {
+                // Add some wrong answers that are cities from the same country
+                const wrongOptions = getRandomCountries(2, correct);
+                options.push(...wrongOptions);
+
+                // Now add some cities from the correct country as decoys
+                const decoyOptions = correct.cities.slice(0, Math.min(2, correct.cities.length));
+
+                document.getElementById('question').innerHTML =
+                    `What is the capital of ${correct.name}? ${getDifficultyBadge()}`;
+
+                // Shuffle all options
+                const allAnswers = [correct.capital, ...wrongOptions.map(c => c.capital), ...decoyOptions]
+                    .sort(() => Math.random() - 0.5);
+
+                allAnswers.forEach(answer => {
+                    const btn = document.createElement('button');
+                    btn.className = 'option-btn';
+                    btn.textContent = answer;
+                    btn.onclick = () => checkAnswer(answer === correct.capital, btn);
+                    document.getElementById('options').appendChild(btn);
+                });
+            } else {
+                // Normal difficulty - regular quiz
+                const wrongOptions = getRandomCountries(3, correct);
+                options.push(...wrongOptions);
+
+                const shuffled = options.sort(() => Math.random() - 0.5);
+
+                document.getElementById('question').innerHTML =
+                    `What is the capital of ${correct.name}? ${getDifficultyBadge()}`;
+
+                shuffled.forEach(country => {
+                    const btn = document.createElement('button');
+                    btn.className = 'option-btn';
+                    btn.textContent = country.capital;
+                    btn.onclick = () => checkAnswer(country.capital === correct.capital, btn);
+                    document.getElementById('options').appendChild(btn);
+                });
+            }
         }
 
         // Show flags question
         function showFlagsQuestion() {
-            const correct = countries[Math.floor(Math.random() * countries.length)];
+            const correct = getUnusedCountry();
+            askedCountries.push(correct.name);
+
             const options = [correct, ...getRandomCountries(3, correct)].sort(() => Math.random() - 0.5);
 
-            document.getElementById('question').textContent = `Which flag belongs to ${correct.name}?`;
+            document.getElementById('question').innerHTML =
+                `Which flag belongs to ${correct.name}? ${getDifficultyBadge()}`;
 
             options.forEach(country => {
                 const btn = document.createElement('div');
@@ -816,9 +1006,25 @@
 
         // Show geography question
         function showGeographyQuestion() {
-            const q = geographyQuestions[Math.floor(Math.random() * geographyQuestions.length)];
+            const availableQuestions = geographyQuestions.filter((_, index) =>
+                !askedGeoQuestions.includes(index)
+            );
 
-            document.getElementById('question').textContent = q.question;
+            if (availableQuestions.length === 0) {
+                askedGeoQuestions = [];
+            }
+
+            const q = availableQuestions.length > 0
+                ? availableQuestions[Math.floor(Math.random() * availableQuestions.length)]
+                : geographyQuestions[Math.floor(Math.random() * geographyQuestions.length)];
+
+            const qIndex = geographyQuestions.indexOf(q);
+            if (qIndex !== -1) {
+                askedGeoQuestions.push(qIndex);
+            }
+
+            document.getElementById('question').innerHTML =
+                `${q.question} ${getDifficultyBadge()}`;
 
             q.options.forEach(option => {
                 const btn = document.createElement('button');
@@ -831,7 +1037,8 @@
 
         // Show facts question
         function showFactsQuestion() {
-            const country = countries[Math.floor(Math.random() * countries.length)];
+            const country = getUnusedCountry();
+            askedCountries.push(country.name);
 
             document.getElementById('question').textContent = `Learn about ${country.name} ${country.flag}`;
 
@@ -852,7 +1059,6 @@
             const feedback = document.getElementById('feedback');
             const allButtons = document.querySelectorAll('.option-btn, .flag-option');
 
-            // Disable all buttons
             allButtons.forEach(btn => {
                 btn.style.pointerEvents = 'none';
                 if (isCorrect && btn === element) {
